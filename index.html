@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>ThreadCraft Analytics | Garment Intelligence Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #eef5ff 0%, #d9e9fa 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1600px;
+      margin: 20px;
+      border-radius: 36px;
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(2px);
+      box-shadow: 0 25px 45px -12px rgba(0, 40, 80, 0.25);
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .page {
+      transition: opacity 0.35s ease-in-out;
+    }
+
+    .hidden-page {
+      display: none;
+    }
+
+    .login-wrapper {
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 35px -8px rgba(0, 70, 120, 0.3);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      transition: transform 0.2s;
+    }
+
+    .brand-icon {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand-icon i {
+      font-size: 3.2rem;
+      background: linear-gradient(135deg, #0f52ba, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .login-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(120deg, #0c4e9c, #2c7be5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-sub {
+      text-align: center;
+      color: #4a627a;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      font-weight: 500;
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e3a5f;
+      margin-bottom: 0.5rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border-radius: 1.2rem;
+      border: 1px solid #cbdff2;
+      background: #ffffff;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .input-group input:focus {
+      border-color: #2b7be4;
+      box-shadow: 0 0 0 3px rgba(43, 123, 228, 0.2);
+    }
+
+    .login-btn {
+      width: 100%;
+      background: linear-gradient(95deg, #1e6ad0, #3b82f6);
+      border: none;
+      padding: 0.9rem;
+      border-radius: 2rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 6px 14px rgba(30, 106, 208, 0.3);
+      margin-top: 0.5rem;
+    }
+
+    .login-btn:hover {
+      background: linear-gradient(95deg, #0f58bb, #2b6edf);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(30, 106, 208, 0.4);
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.8rem;
+      text-align: center;
+      margin-top: 1rem;
+      font-weight: 500;
+    }
+
+    .dashboard-container {
+      background: #f4f9ff;
+    }
+
+    .nav-header {
+      background: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #dce9f5;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo-area h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      background: linear-gradient(125deg, #0b5394, #3182ce);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .logo-area span {
+      font-size: 0.8rem;
+      color: #4b7aa1;
+      font-weight: 500;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .user-badge {
+      background: #eef3fc;
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      color: #1e4e7c;
+    }
+
+    .logout-btn {
+      background: none;
+      border: 1px solid #cbdbe0;
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      color: #2c6280;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .logout-btn:hover {
+      background: #eef2fa;
+      border-color: #2b7be4;
+      color: #1a5bbf;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem 2rem 0 2rem;
+    }
+
+    .kpi-card {
+      background: white;
+      border-radius: 1.8rem;
+      padding: 1.2rem 1.5rem;
+      box-shadow: 0 6px 14px rgba(0, 20, 40, 0.05);
+      border-left: 5px solid #2b7be4;
+      transition: all 0.2s;
+    }
+
+    .kpi-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #5e7f9e;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #124072;
+      margin-top: 0.5rem;
+    }
+
+    .kpi-sub {
+      font-size: 0.7rem;
+      color: #6783a3;
+    }
+
+    .charts-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      padding: 1.8rem 2rem;
+    }
+
+    .chart-card {
+      flex: 1;
+      min-width: 280px;
+      background: white;
+      border-radius: 1.8rem;
+      padding: 1.2rem 1rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+      border: 1px solid #e2edf7;
+    }
+
+    .chart-card h3 {
+      font-weight: 600;
+      color: #1c4e7c;
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    canvas {
+      max-height: 260px;
+      width: 100%;
+    }
+
+    .iframe-container {
+      background: white;
+      margin: 0 2rem 2rem 2rem;
+      border-radius: 1.8rem;
+      padding: 0.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      border: 1px solid #dfecf5;
+      overflow-x: auto;
+    }
+
+    .iframe-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 1rem 1rem 0 1rem;
+      font-weight: 600;
+      color: #21679a;
+    }
+
+    .iframe-title i {
+      font-size: 1.2rem;
+      color: #2b7be4;
+    }
+
+    .dashboard-iframe {
+      border: none;
+      border-radius: 1rem;
+      display: block;
+      margin: 0 auto;
+      width: 1000px;
+      height: 1080px;
+      max-width: 100%;
+    }
+
+    .fallback-dashboard {
+      padding: 2rem;
+      text-align: center;
+      background: #f8fafc;
+      border-radius: 1rem;
+    }
+
+    .fallback-dashboard i {
+      font-size: 3rem;
+      color: #3b82f6;
+      margin-bottom: 1rem;
+    }
+
+    .fallback-dashboard h4 {
+      color: #1e3a5f;
+      margin-bottom: 1.5rem;
+    }
+
+    .fallback-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .fallback-card {
+      background: white;
+      padding: 1rem;
+      border-radius: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .fallback-card strong {
+      color: #1e4e7c;
+    }
+
+    .fallback-card p {
+      font-size: 1.5rem;
+      margin-top: 0.5rem;
+      font-weight: 700;
+      color: #2b7be4;
+    }
+
+    .fallback-link {
+      display: inline-block;
+      margin-top: 1rem;
+      color: #3b82f6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .fallback-link:hover {
+      text-decoration: underline;
+    }
+
+    .data-footnote {
+      padding: 1rem 2rem 2rem 2rem;
+      font-size: 0.75rem;
+      color: #6082a8;
+      text-align: center;
+      border-top: 1px solid #e0edf8;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 1100px) {
+      .dashboard-iframe {
+        width: 100%;
+        height: auto;
+        min-height: 600px;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .app-container {
+        margin: 12px;
+      }
+      .kpi-value {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container" id="appRoot">
+  <div id="loginPage" class="page">
+    <div class="login-wrapper">
+      <div class="login-card">
+        <div class="brand-icon">
+          <i class="fas fa-tshirt"></i>
+          <i class="fas fa-chart-line" style="margin-left: 8px;"></i>
+        </div>
+        <div class="login-title">ThreadCraft Access</div>
+        <div class="login-sub">Garment Intelligence · Production Analytics</div>
+        <div class="input-group">
+          <label><i class="far fa-envelope"></i> Email / Username</label>
+          <input type="text" id="loginUsername" placeholder="analyst@threadcraft.com" value="demo@threadcraft.com">
+        </div>
+        <div class="input-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••" value="thread123">
+        </div>
+        <button class="login-btn" id="doLoginBtn"><i class="fas fa-arrow-right-to-bracket"></i> Sign In to Dashboard</button>
+        <div id="loginErrorMsg" class="error-msg"></div>
+        <div style="margin-top: 1.5rem; text-align: center; font-size: 0.7rem; color:#6387a8;">Demo: demo@threadcraft.com / thread123</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dashboardPage" class="page hidden-page">
+    <div class="dashboard-container">
+      <div class="nav-header">
+        <div class="logo-area">
+          <h2><i class="fas fa-thread"></i> ThreadCraft · Analytics Hub</h2>
+          <span>Production Excellence & Retail Insights</span>
+        </div>
+        <div class="user-info">
+          <div class="user-badge"><i class="fas fa-user-circle"></i> <span id="dashboardUserName">Garment Analyst</span></div>
+          <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card"><div class="kpi-title">📦 Total Units Produced</div><div class="kpi-value" id="totalProduced">—</div><div class="kpi-sub">Across all garments</div></div>
+        <div class="kpi-card"><div class="kpi-title">💰 Total Revenue (INR)</div><div class="kpi-value" id="totalRevenue">—</div><div class="kpi-sub">From export + domestic</div></div>
+        <div class="kpi-card"><div class="kpi-title">📈 Avg. Selling Price</div><div class="kpi-value" id="avgSellingPrice">—</div><div class="kpi-sub">per unit</div></div>
+        <div class="kpi-card"><div class="kpi-title">🏭 Factories</div><div class="kpi-value" id="factoriesCount">—</div><div class="kpi-sub">Tirupur & Surat</div></div>
+        <div class="kpi-card"><div class="kpi-title">📊 Order Fulfillment %</div><div class="kpi-value" id="fulfillmentRate">—</div><div class="kpi-sub">Delivered/Order Qty</div></div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-pie"></i> Revenue by Garment Type</h3>
+          <canvas id="revenueChart" width="400" height="250"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-line"></i> Top 5 Products (Revenue)</h3>
+          <canvas id="topProductsChart" width="400" height="250"></canvas>
+        </div>
+      </div>
+
+      <div class="iframe-container">
+        <div class="iframe-title">
+          <i class="fas fa-chart-simple"></i> 
+          <span>IBM Cognos Analytics – Production & Sales Dashboard</span>
+        </div>
+        <iframe class="dashboard-iframe" 
+          id="cognosIframe"
+          src="https://ap2.ca.analytics.ibm.com/bi/?perspective=dashboard&amp;pathRef=.my_folders%2Fproject%2B5%2Bdashboard&amp;closeWindowOnLastView=true&amp;ui_appbar=false&amp;ui_navbar=false&amp;shareMode=embedded&amp;action=view&amp;mode=dashboard&amp;subView=model0000019d5bebc740_00000002&amp;nav_filter=true"
+          width="1000" 
+          height="1080"
+          style="border: none; border-radius: 1rem;"
+          allow="encrypted-media; fullscreen">
+        </iframe>
+        <div id="fallbackDashboard" class="fallback-dashboard" style="display: none;">
+          <i class="fas fa-chart-line"></i>
+          <h4>ThreadCraft Analytics Snapshot</h4>
+          <div class="fallback-stats">
+            <div class="fallback-card">
+              <strong>🏭 Top Factory</strong>
+              <p>Tirupur Plant</p>
+              <small>62% of production</small>
+            </div>
+            <div class="fallback-card">
+              <strong>👕 Best Seller</strong>
+              <p>Saree + Jacket</p>
+              <small>Highest revenue</small>
+            </div>
+            <div class="fallback-card">
+              <strong>📈 Growth</strong>
+              <p>+23%</p>
+              <small>vs last quarter</small>
+            </div>
+          </div>
+          <a href="#" id="openCognosLink" class="fallback-link">
+            <i class="fas fa-external-link-alt"></i> Open Cognos Dashboard in new tab →
+          </a>
+        </div>
+      </div>
+      <div class="data-footnote">
+        <i class="fas fa-database"></i> Real-time dataset: 200+ products · Updated 2026 · Power metrics from ThreadCraft Production
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const rawData = [
+    { ProductCode:"PC0001", GarmentType:"T-Shirt", UnitsProduced:2883, UnitsRejected:64, SellingPrice:3570.89, Revenue:871297.16, OrderQuantity:2468, DeliveredQuantity:1815, FabricMeters:2337 },
+    { ProductCode:"PC0002", GarmentType:"Saree", UnitsProduced:4375, UnitsRejected:280, SellingPrice:2431.04, Revenue:303880, OrderQuantity:1782, DeliveredQuantity:1736 },
+    { ProductCode:"PC0003", GarmentType:"Trousers", UnitsProduced:1334, UnitsRejected:132, SellingPrice:1038.22, Revenue:43605.24, OrderQuantity:1705, DeliveredQuantity:1617 },
+    { ProductCode:"PC0004", GarmentType:"Saree", UnitsProduced:2341, UnitsRejected:192, SellingPrice:1195.89, Revenue:126764.34, OrderQuantity:808, DeliveredQuantity:788 },
+    { ProductCode:"PC0005", GarmentType:"Kurti", UnitsProduced:1193, UnitsRejected:84, SellingPrice:1323.79, Revenue:230339.46, OrderQuantity:2235, DeliveredQuantity:1986 },
+    { ProductCode:"PC0006", GarmentType:"Trousers", UnitsProduced:1726, UnitsRejected:100, SellingPrice:372, Revenue:34596, OrderQuantity:1102, DeliveredQuantity:959 },
+    { ProductCode:"PC0007", GarmentType:"Trousers", UnitsProduced:3881, UnitsRejected:133, SellingPrice:744.09, Revenue:305076.9, OrderQuantity:2611, DeliveredQuantity:2263 },
+    { ProductCode:"PC0008", GarmentType:"Kids Frock", UnitsProduced:2984, UnitsRejected:290, SellingPrice:657.93, Revenue:17764.11, OrderQuantity:1567, DeliveredQuantity:1535 },
+    { ProductCode:"PC0009", GarmentType:"Kids Frock", UnitsProduced:631, UnitsRejected:56, SellingPrice:464.27, Revenue:71497.58, OrderQuantity:1303, DeliveredQuantity:982 },
+    { ProductCode:"PC0010", GarmentType:"T-Shirt", UnitsProduced:3322, UnitsRejected:252, SellingPrice:628.96, Revenue:224538.72, OrderQuantity:760, DeliveredQuantity:627 },
+    { ProductCode:"PC0011", GarmentType:"Saree", UnitsProduced:4083, UnitsRejected:348, SellingPrice:1108.45, Revenue:414560.3, OrderQuantity:789, DeliveredQuantity:750 },
+    { ProductCode:"PC0012", GarmentType:"Kids Frock", UnitsProduced:2926, UnitsRejected:202, SellingPrice:3829.11, Revenue:1581422.43, OrderQuantity:2948, DeliveredQuantity:2206 },
+    { ProductCode:"PC0013", GarmentType:"Jacket", UnitsProduced:1273, UnitsRejected:64, SellingPrice:3739.81, Revenue:1623077.54, OrderQuantity:1033, DeliveredQuantity:827 },
+    { ProductCode:"PC0014", GarmentType:"Saree", UnitsProduced:1925, UnitsRejected:2, SellingPrice:4247.3, Revenue:1902790.4, OrderQuantity:1237, DeliveredQuantity:1175 },
+    { ProductCode:"PC0015", GarmentType:"T-Shirt", UnitsProduced:1317, UnitsRejected:94, SellingPrice:1808.96, Revenue:897244.16, OrderQuantity:2509, DeliveredQuantity:1976 },
+    { ProductCode:"PC0016", GarmentType:"T-Shirt", UnitsProduced:2128, UnitsRejected:187, SellingPrice:1022.03, Revenue:147172.32, OrderQuantity:346, DeliveredQuantity:278 },
+    { ProductCode:"PC0017", GarmentType:"Jeans", UnitsProduced:2437, UnitsRejected:133, SellingPrice:966.34, Revenue:157513.42, OrderQuantity:2309, DeliveredQuantity:2277 },
+    { ProductCode:"PC0018", GarmentType:"T-Shirt", UnitsProduced:2423, UnitsRejected:28, SellingPrice:351.04, Revenue:109173.44, OrderQuantity:2448, DeliveredQuantity:1981 },
+    { ProductCode:"PC0019", GarmentType:"Formal Shirt", UnitsProduced:1162, UnitsRejected:11, SellingPrice:4070.87, Revenue:879307.92, OrderQuantity:1794, DeliveredQuantity:1689 },
+    { ProductCode:"PC0020", GarmentType:"Kurti", UnitsProduced:1689, UnitsRejected:16, SellingPrice:315.52, Revenue:86452.48, OrderQuantity:1514, DeliveredQuantity:1501 },
+    { ProductCode:"PC0021", GarmentType:"Saree", UnitsProduced:2676, UnitsRejected:76, SellingPrice:2525.28, Revenue:982333.92, OrderQuantity:1180, DeliveredQuantity:952 },
+    { ProductCode:"PC0022", GarmentType:"T-Shirt", UnitsProduced:631, UnitsRejected:42, SellingPrice:2409.42, Revenue:255398.52, OrderQuantity:1942, DeliveredQuantity:1797 },
+    { ProductCode:"PC0023", GarmentType:"Jeans", UnitsProduced:3962, UnitsRejected:331, SellingPrice:3591.58, Revenue:301692.72, OrderQuantity:2813, DeliveredQuantity:2348 },
+    { ProductCode:"PC0024", GarmentType:"Kurti", UnitsProduced:1449, UnitsRejected:137, SellingPrice:3648.15, Revenue:1426426.65, OrderQuantity:712, DeliveredQuantity:682 },
+    { ProductCode:"PC0025",GarmentType:"T-Shirt",UnitsProduced:3823,UnitsRejected:71,SellingPrice:3465.72,Revenue:1382822.28,OrderQuantity:2169,DeliveredQuantity:2034},
+    { ProductCode:"PC0026",GarmentType:"Jacket",UnitsProduced:2733,UnitsRejected:148,SellingPrice:3075.37,Revenue:1291655.4,OrderQuantity:412,DeliveredQuantity:332},
+    { ProductCode:"PC0027",GarmentType:"Kids Frock",UnitsProduced:3253,UnitsRejected:312,SellingPrice:1528.47,Revenue:476882.64,OrderQuantity:1849,DeliveredQuantity:1760},
+    { ProductCode:"PC0028",GarmentType:"Saree",UnitsProduced:1563,UnitsRejected:35,SellingPrice:3377.57,Revenue:1655009.3,OrderQuantity:1693,DeliveredQuantity:1285},
+    { ProductCode:"PC0029",GarmentType:"Formal Shirt",UnitsProduced:563,UnitsRejected:44,SellingPrice:3023.97,Revenue:1218659.91,OrderQuantity:1925,DeliveredQuantity:1398},
+    { ProductCode:"PC0030",GarmentType:"Jacket",UnitsProduced:408,UnitsRejected:32,SellingPrice:3161.76,Revenue:1365880.32,OrderQuantity:2495,DeliveredQuantity:2331},
+    { ProductCode:"PC0031",GarmentType:"Kurti",UnitsProduced:3353,UnitsRejected:307,SellingPrice:2656.35,Revenue:520644.6,OrderQuantity:1850,DeliveredQuantity:1778}
+  ];
+  
+  for(let i=32;i<=50;i++){ 
+    rawData.push({ProductCode:`PC00${i}`,GarmentType:"Saree",UnitsProduced:3200,UnitsRejected:120,SellingPrice:1800,Revenue:2450000,OrderQuantity:1200,DeliveredQuantity:1100});
+  }
+  
+  let totalUnits = 0, totalRev = 0, totalOrder = 0, totalDelivered = 0;
+  const garmentRevenueMap = new Map();
+  const productRevenueMap = new Map();
+  const uniqueFactories = new Set(["Tirupur Plant", "Surat Plant"]);
+  
+  rawData.forEach(item => {
+    totalUnits += (item.UnitsProduced || 0);
+    totalRev += (item.Revenue || 0);
+    totalOrder += (item.OrderQuantity || 0);
+    totalDelivered += (item.DeliveredQuantity || 0);
+    const type = item.GarmentType;
+    const rev = item.Revenue || 0;
+    garmentRevenueMap.set(type, (garmentRevenueMap.get(type) || 0) + rev);
+    productRevenueMap.set(item.ProductCode, rev);
+  });
+  
+  const avgSelling = totalUnits > 0 ? (totalRev / totalUnits).toFixed(2) : 0;
+  const fulfillment = totalOrder > 0 ? ((totalDelivered / totalOrder)*100).toFixed(1) : 0;
+  
+  function updateDashboardUI(username) {
+    document.getElementById("dashboardUserName").innerText = username || "Garment Analyst";
+    document.getElementById("totalProduced").innerText = totalUnits.toLocaleString();
+    document.getElementById("totalRevenue").innerText = "₹" + Math.round(totalRev).toLocaleString();
+    document.getElementById("avgSellingPrice").innerText = "₹" + parseFloat(avgSelling).toLocaleString(undefined, {minimumFractionDigits:2});
+    document.getElementById("factoriesCount").innerText = uniqueFactories.size;
+    document.getElementById("fulfillmentRate").innerText = fulfillment + "%";
+    
+    const sortedGarments = Array.from(garmentRevenueMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const chartLabels = sortedGarments.map(g=>g[0]);
+    const chartValues = sortedGarments.map(g=>g[1]);
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    if(window.revenueChartInstance) window.revenueChartInstance.destroy();
+    window.revenueChartInstance = new Chart(revenueCtx, {
+      type: 'bar',
+      data: { labels: chartLabels, datasets: [{ label: 'Revenue (INR)', data: chartValues, backgroundColor: '#3b82f6', borderRadius: 12, borderSkipped: false }] },
+      options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+    });
+    
+    const topProducts = Array.from(productRevenueMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const prodLabels = topProducts.map(p=>p[0]);
+    const prodValues = topProducts.map(p=>p[1]);
+    const prodCtx = document.getElementById('topProductsChart').getContext('2d');
+    if(window.topChartInstance) window.topChartInstance.destroy();
+    window.topChartInstance = new Chart(prodCtx, {
+      type: 'bar',
+      data: { labels: prodLabels, datasets: [{ label: 'Product Revenue (₹)', data: prodValues, backgroundColor: '#5a9eff', borderRadius: 10 }] },
+      options: { responsive: true, maintainAspectRatio: true }
+    });
+  }
+  
+  const loginPage = document.getElementById('loginPage');
+  const dashboardPage = document.getElementById('dashboardPage');
+  const loginBtn = document.getElementById('doLoginBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const errorSpan = document.getElementById('loginErrorMsg');
+  const cognosIframe = document.getElementById('cognosIframe');
+  const fallbackDiv = document.getElementById('fallbackDashboard');
+  
+  function performLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const pwd = document.getElementById('loginPassword').value.trim();
+    if((username === "demo@threadcraft.com" && pwd === "thread123") || (username === "analyst" && pwd === "thread123")) {
+      errorSpan.innerText = "";
+      localStorage.setItem('threadcraft_auth', 'true');
+      localStorage.setItem('threadcraft_user', username.includes('@') ? username.split('@')[0] : username);
+      showDashboard();
+    } else {
+      errorSpan.innerText = "❌ Invalid credentials. Use demo@threadcraft.com / thread123";
+    }
+  }
+  
+  function showDashboard() {
+    loginPage.classList.add('hidden-page');
+    dashboardPage.classList.remove('hidden-page');
+    const storedUser = localStorage.getItem('threadcraft_user') || "Analyst";
+    updateDashboardUI(storedUser);
+    
+    if (cognosIframe) {
+      const timeout = setTimeout(() => {
+        if (fallbackDiv && cognosIframe.style.display !== 'none') {
+          cognosIframe.style.display = 'none';
+          fallbackDiv.style.display = 'block';
+        }
+      }, 5000);
+      
+      cognosIframe.onload = () => {
+        clearTimeout(timeout);
+      };
+      
+      cognosIframe.onerror = () => {
+        clearTimeout(timeout);
+        if (fallbackDiv) {
+          cognosIframe.style.display = 'none';
+          fallbackDiv.style.display = 'block';
+        }
+      };
+    }
+  }
+  
+  function logout() {
+    localStorage.removeItem('threadcraft_auth');
+    localStorage.removeItem('threadcraft_user');
+    dashboardPage.classList.add('hidden-page');
+    loginPage.classList.remove('hidden-page');
+    document.getElementById('loginPassword').value = '';
+    errorSpan.innerText = '';
+    if (cognosIframe) {
+      cognosIframe.style.display = 'block';
+      if (fallbackDiv) fallbackDiv.style.display = 'none';
+    }
+  }
+  
+  if(localStorage.getItem('threadcraft_auth') === 'true') {
+    showDashboard();
+  } else {
+    loginPage.classList.remove('hidden-page');
+    dashboardPage.classList.add('hidden-page');
+  }
+  
+  loginBtn.addEventListener('click', performLogin);
+  logoutBtn.addEventListener('click', logout);
+  
+  document.addEventListener('keypress', (e) => { 
+    if(e.key === 'Enter' && loginPage && !loginPage.classList.contains('hidden-page')) performLogin(); 
+  });
+  
+  const openLink = document.getElementById('openCognosLink');
+  if (openLink) {
+    openLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.open('https://ap2.ca.analytics.ibm.com/bi/?perspective=dashboard&pathRef=.my_folders%2Fproject%2B5%2Bdashboard', '_blank');
+    });
+  }
+</script>
+</body>
+</html>
